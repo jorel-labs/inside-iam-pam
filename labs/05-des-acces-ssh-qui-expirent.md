@@ -4,7 +4,7 @@
 
 Supprimer le mot de passe permanent. Karim demande au coffre un certificat valable deux minutes, à son nom.
 
-[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam/pam/lab-5/)
+[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam-pam/lab-5/)
 
 Durée : 40 min
 

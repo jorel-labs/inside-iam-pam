@@ -4,7 +4,7 @@
 
 Un fichier de paie a été ouvert. Tu montres quand, par qui, et ce qui s’affichait à l’écran.
 
-[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam/pam/lab-4/)
+[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam-pam/lab-4/)
 
 Durée : 30 min. Avant : Lab 3
 

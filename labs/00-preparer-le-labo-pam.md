@@ -2,7 +2,7 @@
 
 Démarrer le bastion, le serveur à protéger et le coffre, puis comprendre qui fait quoi.
 
-[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam/pam/lab-0/)
+[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam-pam/lab-0/)
 
 Durée : 10 min
 

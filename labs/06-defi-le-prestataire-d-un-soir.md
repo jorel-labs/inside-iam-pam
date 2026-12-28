@@ -4,7 +4,7 @@
 
 Olivia, prestataire, doit intervenir ce soir sur le serveur de paie. Voici la demande. À toi de la mettre en place, puis de prouver ce qu’elle a fait.
 
-[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam/pam/lab-6/)
+[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam-pam/lab-6/)
 
 Durée : 60 min
 

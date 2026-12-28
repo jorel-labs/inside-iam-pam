@@ -4,7 +4,7 @@
 
 Karim n’aura pas un compte de plus. Il entre dans le bastion avec son compte d’entreprise et un second facteur.
 
-[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam/pam/lab-2/)
+[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam-pam/lab-2/)
 
 Durée : 35 min. Avant : Lab 1
 

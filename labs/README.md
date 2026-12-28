@@ -2,8 +2,6 @@
 
 6 labs guidés sur les accès à privilèges : un bastion avec Guacamole, un coffre avec OpenBao, et la preuve de qui a fait quoi.
 
-Version à cocher, avec chronomètre : https://jorel-labs.github.io/inside-iam/pam/
-
 ## Le bastion
 
 - [Lab 0 : Préparer le labo PAM](00-preparer-le-labo-pam.md), 10 min

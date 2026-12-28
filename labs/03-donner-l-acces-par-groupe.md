@@ -4,7 +4,7 @@
 
 L’équipe Informatique a besoin du serveur de paie. Tu donnes le droit au groupe, sans révéler le mot de passe.
 
-[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam/pam/lab-3/)
+[Faire ce lab sur le site, avec les cases à cocher](https://jorel-labs.github.io/inside-iam-pam/lab-3/)
 
 Durée : 20 min. Avant : Lab 2
 
