@@ -43,6 +43,8 @@ code{font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--rond);
 .voir{background:#fff;border-radius:6px;padding:16px 18px;margin:0 0 12px}.voir p{margin:0}.voir b.q{display:block;color:#17605c}
 details{margin:0 0 6px}summary{cursor:pointer;font-weight:600;padding:9px 0}details p{margin:4px 0 12px}
 .fini{display:inline-flex;gap:12px;align-items:center;font-weight:600;cursor:pointer;padding:10px 0;min-height:48px}.fini input{width:28px;height:28px;margin:0;accent-color:#17605c}
+.bloque{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:10px 0;min-height:48px;font-weight:500;vertical-align:middle}.fini{margin-right:26px;vertical-align:middle}
+.aide{background:var(--rond);border-radius:6px;padding:20px;margin:8px 0 0}.aide[hidden]{display:none}.aide label{font-weight:600;display:block;margin-bottom:6px}.aide label small{font-weight:400;font-size:15px}.aide input,.aide textarea{width:100%;font:17px/1.45 Inter,sans-serif;padding:12px 14px;border:2px solid var(--encre);border-radius:6px;background:#fff;color:#201512;margin:0 0 16px;display:block}.aide textarea{min-height:110px}.aide .err{color:#8f1d0c;font-weight:600;margin:12px 0 0}.aide .err:empty{display:none}.aide .note{font-size:15px;margin:14px 0 0}
 .seul .faire{display:none}
 .verif{background:var(--mur);color:var(--texte);border-radius:6px;padding:24px;margin:0 0 40px}.verif p:last-child{margin:0}.bloc{margin:0 0 40px}
 .gagne{display:none;background:#f6cf55;border-radius:6px;padding:22px 24px;margin:0 0 40px}.gagne.on{display:block}.gagne p{margin:0}
@@ -59,4 +61,4 @@ footer{background:var(--encre);color:#fff;padding:26px 0;font-size:15px}footer p
 .tete .l{grid-template-columns:minmax(0,1fr);gap:0;padding:0}.tete .t{padding:26px 20px}.grand{width:100%;height:230px;min-height:0;order:-1}
 .corps{gap:30px;padding-top:26px}.plan{position:static}.barre .maison{display:none}.verif{padding:20px 18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fil i::after{transition:none}.bille{display:none}}
-@media print{.barre,.plan .rang,.suite,.fini{display:none}.corps{display:block}.e{break-inside:avoid}}
+@media print{.bloque,.aide,.barre,.plan .rang,.suite,.fini{display:none}.corps{display:block}.e{break-inside:avoid}}
