@@ -3,13 +3,17 @@ const D=JSON.parse(document.getElementById('d').textContent),$=(s,r=document)=>r
 let S={};try{S=JSON.parse(localStorage.getItem(D.cle)||'{}')}catch{}
 const garde=()=>{try{localStorage.setItem(D.cle,JSON.stringify(S))}catch{}},faits=i=>(S[i]||[]).length,fini=i=>faits(i)>=D.t[i],compte=(p,t)=>window.goatcounter?.count?.({path:p,title:t,event:true});
 const avance=()=>{const n=D.t.filter((_,i)=>i&&fini(i)).length;$('#av').textContent=n+' sur '+(D.t.length-1)+(n>1?' terminés':' terminé');return n};
+// La barre sous le titre : les étapes du lab ouvert, ou les labs du parcours.
+const fil=document.createElement('div');fil.className='fil';fil.setAttribute('role','progressbar');fil.setAttribute('aria-valuemin',0);fil.innerHTML='<i></i>'.repeat(D.i==null?D.t.length-1:D.t[D.i]);$('.barre').append(fil);
+const remplis=()=>{const v=D.i==null?D.t.slice(1).map((t,k)=>faits(k+1)/t):[...fil.children].map((_,k)=>(S[D.i]||[]).includes(k)?1:0),n=v.filter(x=>x>=1).length;[...fil.children].forEach((e,k)=>e.style.setProperty('--p',Math.min(1,v[k])));fil.setAttribute('aria-valuemax',v.length);fil.setAttribute('aria-valuenow',n);fil.setAttribute('aria-label',D.i==null?'Labs terminés':'Étapes terminées');const h=$('.plan h2');if(h)h.textContent=n?n+(n>1?' étapes':' étape')+' sur '+v.length:v.length+' étapes'};
+requestAnimationFrame(()=>requestAnimationFrame(remplis));
 const vieux=location.hash.match(/^#lab-(\d+)$/);
 if(D.i==null&&vieux&&D.t[+vieux[1]])location.replace('lab-'+vieux[1]+'/');
 const n=avance();
 if(D.i==null){ // le site du parcours : chaque lab terminé allume son objet
  const p=$('.piece');
  D.z.forEach((z,k)=>{if(!fini(k+1))return;const f=document.createElement('i'),[g,h,d,b]=z;f.style.backgroundImage=`url(${p.dataset.jour})`;const m=(a,x,y)=>`linear-gradient(${a},transparent ${x-1.2}%,#000 ${x}%,#000 ${y}%,transparent ${y+1.2}%)`;f.style.maskImage=f.style.webkitMaskImage=m('90deg',g,d)+','+m('180deg',h,b);p.append(f)});
- $$('.labs li').forEach(l=>{const i=+l.dataset.i;if(fini(i)){l.className='fait';$('.d',l).textContent='Terminé';const o=$('.objet',l);if(i)o.style.backgroundImage=`url(${p.dataset.jour})`}else if(faits(i))$('.d',l).textContent=faits(i)+(faits(i)>1?' étapes':' étape')+' sur '+D.t[i]});
+ $$('.labs li').forEach(l=>{const i=+l.dataset.i;if(fini(i)){l.className='fait';$('.d',l).textContent='Terminé';const o=$('.objet',l);if(i)o.style.backgroundImage=`url(${p.dataset.jour})`}else if(faits(i)){$('.d',l).textContent=faits(i)+(faits(i)>1?' étapes':' étape')+' sur '+D.t[i];$('.d',l).insertAdjacentHTML('beforeend',`<span class="mini"><i style="width:${faits(i)/D.t[i]*100}%"></i></span>`)}});
  const a=$('#aller'),s=D.t.findIndex((_,i)=>!fini(i)&&(i||!n));
  if(n===D.t.length-1){a.textContent='Revoir le dernier lab';a.href='lab-'+n+'/'}else if(D.t.some((_,i)=>faits(i))){a.textContent='Reprendre au lab '+s;a.href='lab-'+s+'/'}
  $('#ou').textContent=n?`${n} sur ${D.t.length-1} ${n>1?'sont allumés':'est allumé'}. Ta progression reste dans ce navigateur.`:'Pour l’instant, tout est éteint.';
@@ -17,7 +21,7 @@ if(D.i==null){ // le site du parcours : chaque lab terminé allume son objet
 function lab(i){
  const cases=$$('.fini input'),o=$('.grand'),nuit=o.getAttribute('src');
  const peins=neuf=>{const c=S[i]||[];$$('.plan li').forEach((l,k)=>l.classList.toggle('ok',c.includes(k)));const f=fini(i);$('.gagne').classList.toggle('on',f);if(i)o.src=f?o.dataset.jour:nuit;o.classList.toggle('jour',!!(f&&neuf&&i));if(i&&f)sonde();const u=$('.gagne p');if(i&&f&&u)u.innerHTML=D.t.every((_,k)=>!k||fini(k))?(i===D.t.length-1?'Toute la pièce est allumée.':`Toute la pièce est allumée. Ton attestation t’attend à la fin du <a href="../lab-${D.t.length-1}/#attestation">lab ${D.t.length-1}</a>.`):'Son objet est allumé dans la pièce. Passe au suivant.';window.poseAttestation?.()};
- cases.forEach((x,k)=>{x.checked=(S[i]||[]).includes(k);x.onchange=()=>{S[i]=cases.map((y,j)=>y.checked?j:-1).filter(j=>j>=0);garde();avance();peins(x.checked);if(x.checked&&fini(i))compte(D.dossier+'-termine-'+i,D.dossier+' terminé '+i)}});peins();
+ cases.forEach((x,k)=>{x.checked=(S[i]||[]).includes(k);x.onchange=()=>{S[i]=cases.map((y,j)=>y.checked?j:-1).filter(j=>j>=0);garde();avance();remplis();peins(x.checked);if(x.checked&&fini(i))compte(D.dossier+'-termine-'+i,D.dossier+' terminé '+i)}});peins();
  let fin=0,reste=D.d*6e4,tic=null;const e=$('#temps'),h=()=>{const s=Math.max(0,Math.round((fin-Date.now())/1000));e.textContent=s?[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':'):'Temps écoulé';if(!s){clearInterval(tic);tic=null}};
  $('#lance').onclick=b=>{if(tic){clearInterval(tic);tic=null;reste=fin-Date.now();b.target.textContent='Reprendre'}else{fin=Date.now()+(reste>0?reste:D.d*6e4);tic=setInterval(h,500);h();b.target.textContent='Pause'}};
  const m=$('#mode');if(m){const v=()=>{$('#etapes').classList.toggle('seul',!!S.seul);m.textContent=S.seul?'Montrer les étapes':'Cacher les étapes'};v();m.onclick=()=>{S.seul=!S.seul;garde();v()}}

@@ -7,6 +7,10 @@ p{margin:0 0 14px;max-width:64ch}a{color:inherit}img{display:block}
 .b,button{font:600 17px/1.2 Inter,sans-serif;background:var(--encre);color:#fff;border:0;border-radius:6px;padding:15px 22px;min-height:50px;cursor:pointer;text-decoration:none;display:inline-block}.clair{background:none;color:var(--encre);box-shadow:inset 0 0 0 2px var(--encre)}
 .jaune{background:#f6cf55;color:#201512}.rang{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 section{padding:clamp(40px,6vw,76px) 0}
+/* La progression : un segment par étape ou par lab */
+.fil{display:flex;gap:3px;height:8px;background:var(--encre);padding:0 0 3px}.fil i{flex:1;background:rgba(255,255,255,.28);position:relative;overflow:hidden}.fil i::after{content:"";position:absolute;inset:0;background:#f6cf55;transform:scaleX(var(--p,0));transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.mini{display:block;height:6px;border-radius:3px;background:var(--rond);overflow:hidden;margin-top:6px;min-width:110px}.mini i{display:block;height:100%;background:var(--encre)}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 /* La pièce */
 .haut{background:var(--mur);color:var(--texte);padding-top:clamp(28px,5vw,60px);overflow:hidden}.haut .l{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 50px;align-items:end;padding-bottom:28px}.haut p{font-size:19px;line-height:1.5}
 .piece{position:relative;aspect-ratio:20/9;max-width:1600px;margin:auto;background:url(salles/x) center/100% 100%}
@@ -54,5 +58,5 @@ footer{background:var(--encre);color:#fff;padding:26px 0;font-size:15px}footer p
 .labs a,.labs .fermee{grid-template-columns:76px minmax(0,1fr);gap:0 16px}.labs .objet{--W:76!important}.labs .d{grid-column:2;font-size:15px;margin-top:4px}.labs b{font-size:19px}.savoirs{columns:1}
 .tete .l{grid-template-columns:minmax(0,1fr);gap:0;padding:0}.tete .t{padding:26px 20px}.grand{width:100%;height:230px;min-height:0;order:-1}
 .corps{gap:30px;padding-top:26px}.plan{position:static}.barre .maison{display:none}.verif{padding:20px 18px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}.bille{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fil i::after{transition:none}.bille{display:none}}
 @media print{.barre,.plan .rang,.suite,.fini{display:none}.corps{display:block}.e{break-inside:avoid}}
