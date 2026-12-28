@@ -1,0 +1,11 @@
+{
+  "key_type": "ca",
+  "allow_user_certificates": true,
+  "allowed_users": "exploitation",
+  "default_user": "exploitation",
+  "ttl": "2m",
+  "max_ttl": "1h",
+  "default_extensions": { "permit-pty": "" },
+  "key_id_format": "{{token_display_name}}",
+  "allow_user_key_ids": false
+}

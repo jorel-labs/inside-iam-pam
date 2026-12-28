@@ -1,0 +1,153 @@
+# Tous les mots de passe de ce fichier sont fictifs et réservés au labo.
+name: inside-iam-pam
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-labo
+      KC_HOSTNAME: ${URL_KEYCLOAK:-http://localhost:8080}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: 'true'
+      KC_HTTP_HOST: 0.0.0.0
+      URL_APPLI: ${URL_APPLI:-http://localhost:3000}
+    volumes:
+    - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+    - 127.0.0.1:8080:8080
+  appli:
+    build: ./appli
+    environment:
+      URL_KEYCLOAK: ${URL_KEYCLOAK:-http://localhost:8080}
+      URL_KEYCLOAK_INTERNE: http://keycloak:8080
+      URL_APPLI: ${URL_APPLI:-http://localhost:3000}
+      CLIENT_ID: appli-achats
+      CLIENT_SECRET: ${CLIENT_SECRET:-secret-labo-achats}
+      JETON_SCIM: jeton-scim-labo
+      URL_BASTION: http://bastion:8080
+      URL_BASTION_PUBLIC: ${URL_BASTION:-http://localhost:8085}
+      URL_COFFRE: http://coffre:8200
+      URL_MIDPOINT: http://midpoint:8080/midpoint
+      URL_MIDPOINT_PUBLIC: ${URL_MIDPOINT:-http://localhost:8090}/midpoint/
+      URL_FORGE_INTERNE: http://forge:3000
+      URL_FORGE: ${URL_FORGE:-http://localhost:8086}
+      URL_GLPI: http://glpi
+      URL_GLPI_PUBLIC: ${URL_GLPI:-http://localhost:8095}
+      ADMIN_KEYCLOAK: admin
+      ADMIN_KEYCLOAK_MDP: admin-labo
+    volumes:
+    - journal-ssh:/journal:ro
+    - cles-ssh:/cles:ro
+    ports:
+    - 127.0.0.1:3000:3000
+    depends_on:
+    - keycloak
+  bastion-init:
+    image: guacamole/guacamole:1.6.0
+    profiles:
+    - pam
+    user: root
+    entrypoint:
+    - /bin/sh
+    - -c
+    - /opt/guacamole/bin/initdb.sh --postgresql > /init/001-guacamole.sql && chmod 644 /init/001-guacamole.sql && chown 1000:1001 /enregistrements && chmod 2750 /enregistrements
+    volumes:
+    - bastion-init:/init
+    - enregistrements:/enregistrements
+  bastion-base:
+    image: postgres:17-alpine
+    profiles:
+    - pam
+    environment:
+      POSTGRES_DB: guacamole
+      POSTGRES_USER: guacamole
+      POSTGRES_PASSWORD: base-labo
+    volumes:
+    - bastion-init:/docker-entrypoint-initdb.d:ro
+    - bastion-base:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - psql -h 127.0.0.1 -U guacamole -d guacamole -tc 'select 1 from guacamole_user' | grep -q 1
+      interval: 3s
+      retries: 40
+    depends_on:
+      bastion-init:
+        condition: service_completed_successfully
+  guacd:
+    image: guacamole/guacd:1.6.0
+    profiles:
+    - pam
+    volumes:
+    - enregistrements:/var/lib/guacamole/recordings
+    depends_on:
+      bastion-init:
+        condition: service_completed_successfully
+  bastion:
+    image: guacamole/guacamole:1.6.0
+    profiles:
+    - pam
+    ports:
+    - 127.0.0.1:8085:8080
+    environment:
+      WEBAPP_CONTEXT: ROOT
+      GUACD_HOSTNAME: guacd
+      POSTGRESQL_HOSTNAME: bastion-base
+      POSTGRESQL_DATABASE: guacamole
+      POSTGRESQL_USERNAME: guacamole
+      POSTGRESQL_PASSWORD: base-labo
+      POSTGRESQL_USER_REQUIRED: 'true'
+      RECORDING_ENABLED: 'true'
+      REMOTE_IP_VALVE_ENABLED: 'true'
+      EXTENSION_PRIORITY: '*, openid'
+      OPENID_ENABLED: 'true'
+      OPENID_AUTHORIZATION_ENDPOINT: ${URL_KEYCLOAK:-http://localhost:8080}/realms/entreprise/protocol/openid-connect/auth
+      OPENID_ISSUER: ${URL_KEYCLOAK:-http://localhost:8080}/realms/entreprise
+      OPENID_JWKS_ENDPOINT: http://keycloak:8080/realms/entreprise/protocol/openid-connect/certs
+      OPENID_CLIENT_ID: bastion
+      OPENID_REDIRECT_URI: ${URL_BASTION:-http://localhost:8085}/
+      OPENID_USERNAME_CLAIM_TYPE: preferred_username
+      OPENID_GROUPS_CLAIM_TYPE: groups
+      OPENID_SCOPE: openid profile email
+    volumes:
+    - enregistrements:/var/lib/guacamole/recordings:ro
+    depends_on:
+      bastion-base:
+        condition: service_healthy
+      guacd:
+        condition: service_started
+  serveur-paie:
+    build: ./pam/serveur
+    profiles:
+    - pam
+    volumes:
+    - cles-ssh:/etc/ssh/cles
+    - journal-ssh:/journal
+  poste:
+    build: ./pam/poste
+    profiles:
+    - pam
+  coffre:
+    image: openbao/openbao:2.7.4
+    profiles:
+    - pam
+    command:
+    - server
+    - -dev
+    - -dev-root-token-id=coffre-labo
+    - -dev-listen-address=0.0.0.0:8200
+    cap_add:
+    - IPC_LOCK
+    volumes:
+    - ./pam/roles:/roles:ro
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+      BAO_TOKEN: coffre-labo
+volumes:
+  bastion-init:
+  bastion-base:
+  enregistrements:
+  cles-ssh:
+  journal-ssh:

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Usage : ./labo demarrer | pam demarrer | pam 1 | reparer | arreter | zero
+set -euo pipefail
+cd "$(dirname "$0")"
+if [ -n "${CODESPACE_NAME:-}" ]; then
+  d="${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+  export URL_KEYCLOAK="https://${CODESPACE_NAME}-8080.${d}" URL_APPLI="https://${CODESPACE_NAME}-3000.${d}" URL_BASTION="https://${CODESPACE_NAME}-8085.${d}" URL_MIDPOINT="https://${CODESPACE_NAME}-8090.${d}" URL_FORGE="https://${CODESPACE_NAME}-8086.${d}" URL_GLPI="https://${CODESPACE_NAME}-8095.${d}"
+fi
+P=$(sed -n 's/^name: //p' docker-compose.yml)
+outil() { docker compose exec -T appli node outils.mjs "$@"; }
+case "${1:-}" in
+  demarrer) docker compose up -d --build; echo "Démarrage de Keycloak, patiente…"; outil attendre ;;
+  pam)
+    case "${2:-}" in
+      demarrer) docker compose --profile pam up -d --build; echo "Démarrage du bastion, patiente…"; outil pam attendre ;;
+      poste) docker compose exec poste bash ;;
+      coffre) shift 2; docker compose exec -T coffre bao "$@" ;;
+      relier) docker compose exec -T coffre bao read -field=public_key ssh/config/ca | docker compose exec -T serveur-paie sh -c 'cat > /etc/ssh/cles/coffre.pub'; echo "Le serveur accepte maintenant les certificats du coffre." ;;
+      journal) docker compose exec -T serveur-paie sh -c "grep -E 'Accepted|Failed|Certificate|expired|Disconnected from user' /journal/ssh.log | tail -${3:-15}" ;;
+      arreter) docker compose --profile pam stop bastion guacd bastion-base serveur-paie poste coffre ;;
+      [1-6]) outil pam "$2" ;;
+      *) echo "Usage : ./labo pam demarrer | 1 à 6 | poste | coffre COMMANDE | relier | journal | arreter"; exit 1 ;;
+    esac ;;
+  reparer) outil reparer ;;
+  secret)
+    [[ "${2:-}" =~ ^[A-Za-z0-9._-]{8,}$ ]] || { echo "Donne le secret copié dans Keycloak : ./labo secret VALEUR"; exit 1; }
+    echo "CLIENT_SECRET=$2" > .env; docker compose up -d appli; outil attendre; echo "L'appli utilise le nouveau secret." ;;
+  arreter) docker compose --profile annuaire --profile pam --profile iga --profile ldap --profile ad --profile tickets --profile integration --profile migration stop ;;
+  zero) rm -f .env integration/{fiche.txt,forge.env,exceptions.txt} migration/{inventaire.csv,sauvegarde.json,fermeture.md}; for x in tickets/regles.csv rh/salaries.csv iga/rh/salaries.csv; do m=${x%/*}/modele.csv; [ ! -f $m ] || cp $m $x; done; docker compose --profile annuaire --profile pam --profile iga --profile ldap --profile ad --profile tickets --profile integration --profile migration down -v; docker compose up -d --build; outil attendre ;;
+  *) sed -n 2p "$0"; exit 1 ;;
+esac

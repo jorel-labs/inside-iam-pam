@@ -1,0 +1,30 @@
+{
+  "name": "INSIDE IAM, Accès à privilèges",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
+  },
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "forwardPorts": [
+    3000,
+    8080,
+    8085
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "Appli Achats"
+    },
+    "8080": {
+      "label": "Keycloak"
+    },
+    "8085": {
+      "label": "Bastion"
+    }
+  },
+  "postCreateCommand": "chmod +x labo",
+  "postStartCommand": "./labo demarrer"
+}

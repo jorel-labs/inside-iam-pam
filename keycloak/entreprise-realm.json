@@ -1,0 +1,106 @@
+{
+  "realm": "entreprise",
+  "displayName": "Entreprise d'Awa",
+  "enabled": true,
+  "sslRequired": "none",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr",
+    "en"
+  ],
+  "defaultLocale": "fr",
+  "eventsEnabled": true,
+  "eventsListeners": [
+    "jboss-logging"
+  ],
+  "groups": [
+    {
+      "name": "compta"
+    },
+    {
+      "name": "achats"
+    },
+    {
+      "name": "informatique"
+    }
+  ],
+  "users": [
+    {
+      "username": "awa",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Awa",
+      "lastName": "Exemple",
+      "email": "awa@entreprise.example",
+      "groups": [
+        "/compta"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "awa-labo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-entreprise"
+      ]
+    },
+    {
+      "username": "karim",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Karim",
+      "lastName": "Exemple",
+      "email": "karim@entreprise.example",
+      "groups": [
+        "/informatique"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "karim-labo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-entreprise"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "appli-achats",
+      "name": "Appli Achats",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "secret-labo-achats",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "${URL_APPLI}/callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${URL_APPLI}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "groupes",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groupes",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

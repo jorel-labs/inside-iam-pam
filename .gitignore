@@ -1,0 +1,17 @@
+.DS_Store
+.env
+node_modules/
+rh/salaries.csv
+iga/rh/salaries.csv
+ldap/travail/
+agents/regles.json
+agents/agent.env
+ad/confiance/
+tickets/regles.csv
+integration/fiche.txt
+integration/forge.env
+integration/exceptions.txt
+integration/exploitation.md
+migration/inventaire.csv
+migration/sauvegarde.json
+migration/fermeture.md

@@ -1,0 +1,12 @@
+Port 22
+HostKey /etc/ssh/cles/ssh_host_ed25519_key
+PermitRootLogin no
+AllowUsers exploitation urgence
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+UsePAM no
+LogLevel VERBOSE
+PrintMotd no
+# Lab 5 : le serveur accepte les certificats signés par le coffre
+TrustedUserCAKeys /etc/ssh/cles/coffre.pub
+Subsystem sftp internal-sftp
